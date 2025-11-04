@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Professional Checkout Button</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            text-align: center;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            color: #7f8c8d;
+            margin-bottom: 40px;
+            font-size: 1rem;
+        }
+
+        /* Order Summary Card */
+        .order-summary {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .summary-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .summary-items {
+            margin-bottom: 20px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #ecf0f1;
+        }
+
+        .summary-row:last-child {
+            border-bottom: none;
+        }
+
+        .row-label {
+            color: #7f8c8d;
+            font-size: 0.95rem;
+        }
+
+        .row-value {
+            color: #2c3e50;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .total-row {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 2px solid #ecf0f1;
+        }
+
+        .total-row .row-label {
+            color: #2c3e50;
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .total-row .row-value {
+            color: #27ae60;
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+
+        /* Professional Checkout Button */
+        .checkout-button {
+            position: relative;
+            width: 100%;
+            padding: 20px 40px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 8px 24px rgba(102, 126, 234, 0.35);
+            letter-spacing: 0.3px;
+        }
+
+        .checkout-button:hover:not(.processing):not(.completed) {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 32px rgba(102, 126, 234, 0.45);
+        }
+
+        .checkout-button:active:not(.processing):not(.completed) {
+            transform: translateY(0);
+        }
+
+        .checkout-button.disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        /* Button Content */
+        .btn-content {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            z-index: 2;
+        }
+
+        .checkout-button.processing .btn-content,
+        .checkout-button.completed .btn-content {
+            opacity: 0;
+            transform: scale(0.8);
+        }
+
+        .btn-icon {
+            font-size: 1.2rem;
+            transition: transform 0.3s ease;
+        }
+
+        .checkout-button:hover:not(.processing):not(.completed) .btn-icon {
+            transform: translateX(3px);
+        }
+
+        .btn-text {
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+
+        .btn-price {
+            font-weight: 700;
+            opacity: 0.95;
+        }
+
+        /* Cart to Box Loader */
+        .loader-container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .checkout-button.processing .loader-container {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        /* Shopping Cart Animation */
+        .cart-loader {
+            width: 40px;
+            height: 40px;
+            position: relative;
+        }
+
+        .cart-icon-loader {
+            font-size: 2rem;
+            color: white;
+            animation: cart-bounce 0.6s ease-in-out;
+        }
+
+        @keyframes cart-bounce {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-8px);
+            }
+        }
+
+        /* Box Transformation */
+        .box-loader {
+            width: 40px;
+            height: 40px;
+            border: 3px solid white;
+            border-radius: 6px;
+            position: absolute;
+            top: 0;
+            left: 0;
+            opacity: 0;
+            animation: box-appear 0.4s ease 0.6s forwards,
+                       box-rotate 1.2s linear 1s infinite;
+        }
+
+        @keyframes box-appear {
+            0% {
+                opacity: 0;
+                transform: scale(0) rotate(0deg);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) rotate(0deg);
+            }
+        }
+
+        @keyframes box-rotate {
+            0% {
+                transform: rotate(0deg);
+            }
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .box-loader::before,
+        .box-loader::after {
+            content: '';
+            position: absolute;
+            background: white;
+        }
+
+        .box-loader::before {
+            width: 20px;
+            height: 2px;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .box-loader::after {
+            width: 2px;
+            height: 20px;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        /* Progress Bar */
+        .progress-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 3px;
+            width: 0;
+            background: linear-gradient(90deg, #38ef7d 0%, #11998e 100%);
+            transition: width 2s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 0 0 12px 12px;
+        }
+
+        .checkout-button.processing .progress-bar {
+            width: 100%;
+        }
+
+        /* Success State */
+        .success-icon {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            opacity: 0;
+            font-size: 2.5rem;
+            color: white;
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .checkout-button.completed .success-icon {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+            animation: success-bounce 0.6s ease;
+        }
+
+        @keyframes success-bounce {
+            0%, 100% {
+                transform: translate(-50%, -50%) scale(1);
+            }
+            50% {
+                transform: translate(-50%, -50%) scale(1.2);
+            }
+        }
+
+        .checkout-button.completed {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            box-shadow: 0 8px 24px rgba(17, 153, 142, 0.35);
+        }
+
+        /* Status Message */
+        .status-message {
+            margin-top: 20px;
+            color: #7f8c8d;
+            font-size: 0.95rem;
+            min-height: 24px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .status-message.processing {
+            color: #667eea;
+        }
+
+        .status-message.success {
+            color: #27ae60;
+            font-weight: 600;
+        }
+
+        /* Security Badge */
+        .security-badge {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 15px;
+            color: #95a5a6;
+            font-size: 0.85rem;
+        }
+
+        .security-badge i {
+            color: #27ae60;
+        }
+
+        /* Confetti Effect */
+        .confetti {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: white;
+            opacity: 0;
+        }
+
+        .checkout-button.completed .confetti {
+            animation: confetti-fall 1s ease-out forwards;
+        }
+
+        @keyframes confetti-fall {
+            0% {
+                opacity: 1;
+                transform: translateY(0) rotate(0deg);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(100px) rotate(360deg);
+            }
+        }
+
+        .confetti:nth-child(1) { left: 20%; animation-delay: 0s; background: #667eea; }
+        .confetti:nth-child(2) { left: 40%; animation-delay: 0.1s; background: #764ba2; }
+        .confetti:nth-child(3) { left: 60%; animation-delay: 0.2s; background: #38ef7d; }
+        .confetti:nth-child(4) { left: 80%; animation-delay: 0.3s; background: #11998e; }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.6rem;
+            }
+
+            .order-summary {
+                padding: 20px;
+            }
+
+            .checkout-button {
+                padding: 18px 35px;
+                font-size: 1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 1.4rem;
+            }
+
+            .order-summary {
+                padding: 18px;
+            }
+
+            .summary-title {
+                font-size: 1rem;
+            }
+
+            .checkout-button {
+                padding: 16px 30px;
+                font-size: 0.95rem;
+            }
+
+            .btn-icon {
+                font-size: 1.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Secure Checkout</h1>
+        <p class="subtitle">Complete your purchase securely</p>
+
+        <!-- Order Summary -->
+        <div class="order-summary">
+            <h3 class="summary-title">Order Summary</h3>
+            <div class="summary-items">
+                <div class="summary-row">
+                    <span class="row-label">Subtotal</span>
+                    <span class="row-value">$129.99</span>
+                </div>
+                <div class="summary-row">
+                    <span class="row-label">Shipping</span>
+                    <span class="row-value">$9.99</span>
+                </div>
+                <div class="summary-row">
+                    <span class="row-label">Tax</span>
+                    <span class="row-value">$14.00</span>
+                </div>
+            </div>
+            <div class="summary-row total-row">
+                <span class="row-label">Total</span>
+                <span class="row-value">$153.98</span>
+            </div>
+        </div>
+
+        <!-- Checkout Button -->
+        <button class="checkout-button" id="checkoutBtn" onclick="processCheckout()">
+            <div class="btn-content">
+                <span class="btn-text">Complete Purchase</span>
+                <i class="fas fa-arrow-right btn-icon"></i>
+                <span class="btn-price">$153.98</span>
+            </div>
+            
+            <div class="loader-container">
+                <div class="cart-loader">
+                    <i class="fas fa-shopping-cart cart-icon-loader"></i>
+                    <div class="box-loader"></div>
+                </div>
+            </div>
+
+            <i class="fas fa-check-circle success-icon"></i>
+            
+            <div class="progress-bar"></div>
+
+            <div class="confetti"></div>
+            <div class="confetti"></div>
+            <div class="confetti"></div>
+            <div class="confetti"></div>
+        </button>
+
+        <div class="security-badge">
+            <i class="fas fa-lock"></i>
+            <span>256-bit SSL Secure Encryption</span>
+        </div>
+
+        <div class="status-message" id="statusMessage"></div>
+    </div>
+
+    <script>
+        let isProcessing = false;
+
+        function processCheckout() {
+            if (isProcessing) return;
+            
+            const btn = document.getElementById('checkoutBtn');
+            const status = document.getElementById('statusMessage');
+            
+            isProcessing = true;
+            
+            // Start processing
+            btn.classList.add('processing');
+            status.textContent = 'Processing your payment...';
+            status.className = 'status-message processing';
+
+            // Simulate payment processing (2 seconds)
+            setTimeout(() => {
+                // Complete
+                btn.classList.remove('processing');
+                btn.classList.add('completed');
+                status.textContent = '✓ Payment successful! Order confirmed.';
+                status.className = 'status-message success';
+
+                // Reset after 4 seconds
+                setTimeout(() => {
+                    btn.classList.remove('completed');
+                    status.textContent = '';
+                    status.className = 'status-message';
+                    isProcessing = false;
+                }, 4000);
+            }, 2000);
+        }
+
+        // Add keyboard accessibility
+        document.getElementById('checkoutBtn').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                processCheckout();
+            }
+        });
+    </script>
+</body>
+</html>
